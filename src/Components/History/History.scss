@@ -1,27 +1,58 @@
 .history {
-  margin: 1.5rem;
-
   ol {
     display: grid;
     gap: 0.5rem;
+    max-height: 34rem;
+    overflow-y: auto;
     margin: 0;
-    padding: 0;
+    padding: 0.25rem;
     list-style: none;
   }
 
+  p {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
   button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.4rem;
     width: 100%;
-    padding: 0.75rem;
+    padding: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--surface);
     text-align: left;
-    overflow-wrap: anywhere;
     cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: #f8fafc;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
   }
 
-  button[aria-pressed='true'] {
-    border: 2px solid #333;
+  strong {
+    color: var(--accent);
+    font-size: 0.8rem;
   }
 
-  button:disabled {
-    cursor: wait;
+  .history-url {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    overflow-wrap: anywhere;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .history-status {
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--muted);
+    font-size: 0.75rem;
   }
 }

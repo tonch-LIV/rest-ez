@@ -126,29 +126,56 @@ function App() {
     <>
       <Header />
 
-      {displayedRequest && (
-        <section aria-label="Request summary">
-          <h2>Request</h2>
-          <div>Request Method: {displayedRequest.method}</div>
-          <div>URL: {displayedRequest.url}</div>
+      <main className="workspace">
+        <section
+          className="request-panel panel"
+          aria-labelledby="new-request-heading"
+        >
+          <h2 id="new-request-heading">New request</h2>
 
-          {displayedRequest.body !== null && (
-            <>
-              <h3>Request body</h3>
-              <pre>{displayedRequest.body}</pre>
-            </>
+          <Form onSubmitRequest={submitRequest} loading={loading} />
+
+          {displayedRequest && (
+            <section
+              className="request-summary"
+              aria-label="Request summary"
+            >
+              <h2>Request</h2>
+              <div>Request Method: {displayedRequest.method}</div>
+              <div>URL: {displayedRequest.url}</div>
+
+              {displayedRequest.body !== null && (
+                <>
+                  <h3>Request body</h3>
+                  <pre>{displayedRequest.body}</pre>
+                </>
+              )}
+            </section>
           )}
         </section>
-      )}
 
-      <Form onSubmitRequest={submitRequest} loading={loading} />
-      <History
-        history={history}
-        selectedId={selectedHistoryId}
-        loading={loading}
-        onSelect={(id) => dispatch({ type: 'history/selected', id })}
-      />
-      <Results data={data} loading={loading} error={error} />
+        <History
+          history={history}
+          selectedId={selectedHistoryId}
+          loading={loading}
+          onSelect={(id) => dispatch({ type: 'history/selected', id })}
+        />
+
+        <div className="response-panel panel">
+          {!data && !loading && !error && (
+            <div className="empty-response">
+              <h2>Response</h2>
+              <p>
+                Send a request or select a history entry to inspect its
+                response.
+              </p>
+            </div>
+          )}
+
+          <Results data={data} loading={loading} error={error} />
+        </div>
+      </main>
+
       <Footer />
     </>
   );

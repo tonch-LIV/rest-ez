@@ -1,9 +1,40 @@
 .results {
-  pre {
-    overflow-x: auto;
+  min-width: 0;
+
+  > div {
+    display: inline-block;
+    margin-bottom: 1rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.4rem;
+    background: #e2e8f0;
+    font-size: 0.85rem;
+    font-weight: 600;
   }
+
+  > section + section {
+    margin-top: 1.5rem;
+  }
+
   .response-json {
-    overflow-x: auto;
+    max-height: 32rem;
+    overflow: auto;
     padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    font-size: 0.85rem;
   }
+
+  [role='alert'] {
+    padding: 1rem;
+    border-left: 3px solid #dc2626;
+    border-radius: 0.4rem;
+    background: #fef2f2;
+    color: #991b1b;
+    overflow-wrap: anywhere;
+  }
+}
+
+.response-panel [role='status'] {
+  color: var(--muted);
+  font-weight: 600;
 }

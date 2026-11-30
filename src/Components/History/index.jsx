@@ -11,7 +11,7 @@ import './History.scss';
  */
 function History({ history, selectedId, loading, onSelect }) {
   return (
-    <section className="history" aria-label="Request history">
+    <section className="history panel" aria-label="Request history">
       <h2>Request history</h2>
 
       {history.length === 0 ? (
@@ -27,8 +27,8 @@ function History({ history, selectedId, loading, onSelect }) {
                 onClick={() => onSelect(entry.id)}
               >
                 <strong>{entry.request.method}</strong>{' '}
-                <span>{entry.request.url}</span>{' '}
-                <span>
+                <span className="history-url">{entry.request.url}</span>{' '}
+                <span className="history-status">
                   {entry.data
                     ? `HTTP ${entry.data.status}`
                     : 'Failed'}

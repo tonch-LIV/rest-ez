@@ -1,40 +1,62 @@
 .request-form {
   display: grid;
   gap: 1rem;
-  width: min(90%, 40rem);
-  margin: 2rem auto;
 
   label {
     display: grid;
     gap: 0.4rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
   }
 
   input,
-  textarea,
-  button {
-    font: inherit;
+  textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: #172033;
   }
 
   textarea {
+    min-height: 9rem;
     resize: vertical;
+    font-family: ui-monospace, monospace;
+    font-weight: 400;
   }
 
   .methods {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    border: 0;
-    padding: 0;
+    min-width: 0;
     margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+      margin-bottom: 0.5rem;
+      padding: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
 
     button {
+      min-height: 2.5rem;
+      padding: 0.5rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 0.4rem;
+      background: #f8fafc;
+      color: #334155;
       cursor: pointer;
-      padding: 0.25rem 0.5rem;
-      border: 1px solid #777;
-      background: #ccc;
 
       &.active {
-        background: #333;
+        border-color: var(--accent);
+        background: var(--accent);
         color: #fff;
       }
     }
@@ -42,5 +64,16 @@
 
   button[type='submit'] {
     justify-self: start;
+    padding: 0.75rem 1.5rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: #115e59;
+    }
   }
 }
