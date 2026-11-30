@@ -6,6 +6,7 @@ import Header from './Components/Header';
 import Footer from './Components/Footer';
 import Form from './Components/Form';
 import Results from './Components/Results';
+import History from './Components/History';
 import { appReducer, initialAppState } from './reducers/appReducer';
 
 /**
@@ -14,7 +15,15 @@ import { appReducer, initialAppState } from './reducers/appReducer';
  */
 function App() {
   const [state, dispatch] = useReducer(appReducer, initialAppState);
-  const { data, requestParams, loading, error } = state;
+  const {
+    data,
+    requestParams,
+    displayedRequest,
+    loading,
+    error,
+    history,
+    selectedHistoryId,
+  } = state;
 
   /**
    * Validates submitted values and schedules a request through state.
@@ -117,22 +126,28 @@ function App() {
     <>
       <Header />
 
-      {requestParams && (
+      {displayedRequest && (
         <section aria-label="Request summary">
           <h2>Request</h2>
-          <div>Request Method: {requestParams.method}</div>
-          <div>URL: {requestParams.url}</div>
+          <div>Request Method: {displayedRequest.method}</div>
+          <div>URL: {displayedRequest.url}</div>
 
-          {requestParams.body !== null && (
+          {displayedRequest.body !== null && (
             <>
               <h3>Request body</h3>
-              <pre>{requestParams.body}</pre>
+              <pre>{displayedRequest.body}</pre>
             </>
           )}
         </section>
       )}
 
       <Form onSubmitRequest={submitRequest} loading={loading} />
+      <History
+        history={history}
+        selectedId={selectedHistoryId}
+        loading={loading}
+        onSelect={(id) => dispatch({ type: 'history/selected', id })}
+      />
       <Results data={data} loading={loading} error={error} />
       <Footer />
     </>

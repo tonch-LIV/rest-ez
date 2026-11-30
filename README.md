@@ -33,7 +33,7 @@ Open the local address printed by Vite.
 
 ## Current Limitations
 
-- Request history remains for a later phase.
+- Request history is stored in memory and resets when the page reloads; `appReducer`.
 
 ## Phase 3 Progress
 
@@ -47,7 +47,8 @@ Open the local address printed by Vite.
 ## Phase 4 Progress
 
 - Replaced application and form state setters with reducer actions; `src/reducers/appReducer.js`, `App`, `Form`.
-- Pending: request history, history tests, styling improvements, and phase 4 CI verification.
+- Records API attempts and restores saved request summaries, responses, and errors without fetching again; `appReducer`, `App`, `History`.
+- Pending: history checkpoint verification, styling improvements, and phase 4 CI verification.
 
 ## Verification
 
@@ -106,3 +107,4 @@ flowchart TD
 - Added effect-driven live requests, cancellation, validation, and error output; `App`, `Form`, `Results`.
 - Added color-coded response trees and MSW integration tests; `Results`, `src/__tests__/App.test.jsx`, `src/test/`.
 - Centralized request lifecycle updates and form input changes with reducers while preserving existing behavior; `src/reducers/appReducer.js`, `App`, `Form`.
+- Added request history, cached response selection, and MSW coverage for repeated calls and saved errors; `appReducer`, `History`, `src/__tests__/App.test.jsx`.
