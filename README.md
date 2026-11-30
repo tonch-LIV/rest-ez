@@ -104,6 +104,7 @@ flowchart TD
 - [Phase 1 | Lab 26: Component refactor](https://github.com/tonch-LIV/rest-ez/pull/1)
 - [Phase 2 | Lab 27: useState implementation & refactor](https://github.com/tonch-LIV/rest-ez/pull/2)
 - [Phase 3 | Lab 28: useEffect and live API requests](https://github.com/tonch-LIV/rest-ez/pull/3)
+- [Phase 4 | Lab 29: useReducer and styling](https://github.com/tonch-LIV/rest-ez/pull/4)
 
 ## Changelog
 
