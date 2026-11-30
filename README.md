@@ -1,7 +1,7 @@
 # rest-ez
 
 A browser-based API testing application built with React and Vite.
-Lab 26 establishes the component structure and displays mock response data.
+Developed across four lab phases covering component structure, state, effects, and reducer-managed request history.
 
 ## Setup
 
@@ -33,7 +33,7 @@ Open the local address printed by Vite.
 
 ## Current Limitations
 
-- Request history remains for a later phase.
+- Request history is stored in memory and resets when the page reloads; `appReducer`.
 
 ## Phase 3 Progress
 
@@ -43,6 +43,13 @@ Open the local address printed by Vite.
 - Manually verified live GET requests, repeated submissions, and invalid JSON handling.
 - Added an expandable JSON viewer and MSW request tests; `Results`, `src/__tests__/App.test.jsx`, `src/test/server.js`.
 - GitHub Actions passed installation, lint, all eight tests, and build; `.github/workflows/ci.yml`.
+
+## Phase 4 Progress
+
+- Replaced application and form state setters with reducer actions; `src/reducers/appReducer.js`, `App`, `Form`.
+- Records API attempts and restores saved request summaries, responses, and errors without fetching again; `appReducer`, `App`, `History`.
+- Added a responsive workspace, history sidebar, clearer controls, and contained JSON scrolling; `App`, component SCSS files.
+- Pending: phase 4 GitHub Actions verification.
 
 ## Verification
 
@@ -63,19 +70,32 @@ Local ESLint, all five behavior tests, and the production build passed; `npm run
 Phase 3 browser verification passed.  
 Local ESLint, all eight integration tests, and the production build passed; `npm run lint`, `npm run test:run`, `npm run build`. GitHub Actions passed the same checks.
 
+**`Phase 4 — history and styling:`**
+
+Local ESLint, all eleven integration tests, and the production build passed after the history and styling changes; `npm run lint`, `npm run test:run`, `npm run build`.
+
+Manually verified successful responses, contained JSON scrolling, history selection, responsive layout, and visible keyboard focus.
+
+Deployment is not required for this lab.
+
 ## UML
 
 ```mermaid
 flowchart TD
-    Main["main.jsx"] --> App["App<br/>requestParams, data, loading, error"]
+    Main["main.jsx"] --> App["App<br/>useReducer state"]
     App --> Header["Header"]
     App --> Footer["Footer"]
-    App -->|"submission callback and loading"| Form["Form<br/>url, method, body"]
+    App -->|"dispatch action"| Reducer["appReducer"]
+    Reducer -->|"next state"| App
+    App -->|"submission callback and loading"| Form["Form<br/>draft input reducer"]
     Form -->|"submitted values"| App
     App -->|"requestParams changes"| Effect["useEffect"]
     Effect -->|"fetch"| API["Remote API"]
     API -->|"status, headers, body"| Effect
-    Effect -->|"update response state"| App
+    Effect -->|"completed or failed action"| Reducer
+    App -->|"history, selected ID, loading"| History["History"]
+    History -->|"selected entry ID"| App
+    App -->|"displayedRequest"| Summary["Request summary"]
     App -->|"data, loading, error"| Results["Results"]
 ```
 
@@ -84,6 +104,7 @@ flowchart TD
 - [Phase 1 | Lab 26: Component refactor](https://github.com/tonch-LIV/rest-ez/pull/1)
 - [Phase 2 | Lab 27: useState implementation & refactor](https://github.com/tonch-LIV/rest-ez/pull/2)
 - [Phase 3 | Lab 28: useEffect and live API requests](https://github.com/tonch-LIV/rest-ez/pull/3)
+- [Phase 4 | Lab 29: useReducer and styling](https://github.com/tonch-LIV/rest-ez/pull/4)
 
 ## Changelog
 
@@ -96,3 +117,6 @@ flowchart TD
 - Selected npm 11.6.0 for dependency installation locally and in CI; `README.md`, `.github/workflows/ci.yml`.
 - Added effect-driven live requests, cancellation, validation, and error output; `App`, `Form`, `Results`.
 - Added color-coded response trees and MSW integration tests; `Results`, `src/__tests__/App.test.jsx`, `src/test/`.
+- Centralized request lifecycle updates and form input changes with reducers while preserving existing behavior; `src/reducers/appReducer.js`, `App`, `Form`.
+- Added request history, cached response selection, and MSW coverage for repeated calls and saved errors; `appReducer`, `History`, `src/__tests__/App.test.jsx`.
+- Refined application layout, typography, controls, and response readability for desktop and smaller screens; `App`, `History`, component SCSS files.

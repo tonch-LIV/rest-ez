@@ -220,3 +220,133 @@ test('displays a connection failure and ends loading', async () => {
     screen.getByRole('button', { name: 'GO!' }),
   ).toBeEnabled();
 });
+
+test('stores repeated calls and restores saved results without fetching', async () => {
+  const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+  render(<App />);
+
+  const history = screen.getByRole('region', {
+    name: 'Request history',
+  });
+
+  expect(history).toHaveTextContent('No requests yet.');
+
+  submitRequest();
+
+  await screen.findByRole('region', { name: 'Body' });
+
+  expect(within(history).getAllByRole('button')).toHaveLength(1);
+
+  submitRequest({
+    method: 'POST',
+    body: '{"name":"practice"}',
+  });
+
+  expect(within(history).getAllByRole('button')[0]).toBeDisabled();
+
+  const postBody = await screen.findByRole('region', {
+    name: 'Body',
+  });
+
+  expect(postBody).toHaveTextContent('practice');
+  expect(within(history).getAllByRole('button')).toHaveLength(2);
+
+  // History is newest first, so the earlier GET is second.
+  const savedGet = within(history).getAllByRole('button')[1];
+
+  fireEvent.click(savedGet);
+
+  expect(
+    screen.getByRole('region', { name: 'Body' }),
+  ).toHaveTextContent('fake thing 1');
+
+  expect(
+    screen.getByRole('region', { name: 'Headers' }),
+  ).toHaveTextContent('msw');
+
+  const summary = screen.getByRole('region', {
+    name: 'Request summary',
+  });
+
+  expect(summary).toHaveTextContent('Request Method: GET');
+  expect(summary).toHaveTextContent(`URL: ${API_URL}`);
+
+  expect(
+    within(summary).queryByRole('heading', {
+      name: 'Request body',
+    }),
+  ).not.toBeInTheDocument();
+
+  expect(savedGet).toHaveAttribute('aria-pressed', 'true');
+  expect(fetchSpy).toHaveBeenCalledTimes(2);
+  expect(within(history).getAllByRole('button')).toHaveLength(2);
+
+  // A new submission of the same GET still makes another request.
+  submitRequest();
+
+  await screen.findByRole('region', { name: 'Body' });
+
+  expect(fetchSpy).toHaveBeenCalledTimes(3);
+  expect(within(history).getAllByRole('button')).toHaveLength(3);
+});
+
+test.each(['HTTP error', 'connection failure'])(
+  'restores a saved %s after a successful request',
+  async (failure) => {
+    server.use(
+      http.get(API_URL, () =>
+        failure === 'HTTP error'
+          ? HttpResponse.json(
+              { message: 'Temporarily unavailable' },
+              { status: 503 },
+            )
+          : HttpResponse.error(),
+      ),
+    );
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+
+    render(<App />);
+
+    submitRequest();
+
+    const originalError = (await screen.findByRole('alert')).textContent;
+    const history = screen.getByRole('region', {
+      name: 'Request history',
+    });
+
+    expect(within(history).getAllByRole('button')).toHaveLength(1);
+
+    submitRequest({
+      method: 'POST',
+      body: '{"name":"practice"}',
+    });
+
+    const successfulBody = await screen.findByRole('region', {
+      name: 'Body',
+    });
+
+    expect(successfulBody).toHaveTextContent('practice');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    fireEvent.click(within(history).getAllByRole('button')[1]);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(originalError);
+
+    if (failure === 'HTTP error') {
+      expect(screen.getByText('HTTP Status: 503')).toBeInTheDocument();
+
+      expect(
+        screen.getByRole('region', { name: 'Body' }),
+      ).toHaveTextContent('Temporarily unavailable');
+    } else {
+      expect(
+        screen.queryByRole('region', { name: 'Body' }),
+      ).not.toBeInTheDocument();
+    }
+
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(within(history).getAllByRole('button')).toHaveLength(2);
+  },
+);

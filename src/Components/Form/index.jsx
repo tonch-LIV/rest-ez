@@ -1,6 +1,31 @@
-import { useState } from 'react';
+import { useReducer } from 'react';
 
 import './Form.scss';
+
+const initialFormState = {
+  url: '',
+  method: 'GET',
+  body: '',
+};
+
+/**
+ * Updates an individual field in the request form.
+ * @param {object} state - Current form values.
+ * @param {object} action - Field name and replacement value.
+ * @returns {object} Next form state.
+ */
+function formReducer(state, action) {
+  switch (action.type) {
+    case 'field/changed':
+      return {
+        ...state,
+        [action.field]: action.value,
+      };
+
+    default:
+      throw new Error(`Unknown action: ${action.type}`);
+  }
+}
 
 /**
  * Collects request values and submits them to App.
@@ -10,9 +35,8 @@ import './Form.scss';
  * @returns {import('react').ReactElement} Request form.
  */
 function Form({ onSubmitRequest, loading }) {
-  const [url, setUrl] = useState('');
-  const [method, setMethod] = useState('GET');
-  const [body, setBody] = useState('');
+  const [state, dispatch] = useReducer(formReducer, initialFormState);
+  const { url, method, body } = state;
 
   const hasBody = method === 'POST' || method === 'PUT';
 
@@ -46,7 +70,13 @@ function Form({ onSubmitRequest, loading }) {
           required
           disabled={loading}
           value={url}
-          onChange={(event) => setUrl(event.target.value)}
+          onChange={(event) =>
+            dispatch({
+              type: 'field/changed',
+              field: 'url',
+              value: event.target.value,
+            })
+          }
         />
       </label>
 
@@ -59,7 +89,13 @@ function Form({ onSubmitRequest, loading }) {
             type="button"
             aria-pressed={method === option}
             className={method === option ? 'active' : ''}
-            onClick={() => setMethod(option)}
+            onClick={() =>
+              dispatch({
+                type: 'field/changed',
+                field: 'method',
+                value: option,
+              })
+            }
           >
             {option}
           </button>
@@ -75,7 +111,13 @@ function Form({ onSubmitRequest, loading }) {
             rows={6}
             disabled={loading}
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={(event) =>
+              dispatch({
+                type: 'field/changed',
+                field: 'body',
+                value: event.target.value,
+              })
+            }
           />
         </label>
       )}

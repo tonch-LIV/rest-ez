@@ -5,7 +5,8 @@ import './Footer.scss';
  * @returns {import('react').ReactElement} app footer.
  */
 function Footer() {
-  return <footer>&copy; 2018</footer>;
+  return <footer>
+    RESTy &copy; Antonio G.P. @ITTP {new Date().getFullYear()}</footer>;
 }
 
 export default Footer;
