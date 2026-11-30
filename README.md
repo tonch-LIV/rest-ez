@@ -44,6 +44,11 @@ Open the local address printed by Vite.
 - Added an expandable JSON viewer and MSW request tests; `Results`, `src/__tests__/App.test.jsx`, `src/test/server.js`.
 - GitHub Actions passed installation, lint, all eight tests, and build; `.github/workflows/ci.yml`.
 
+## Phase 4 Progress
+
+- Replaced application and form state setters with reducer actions; `src/reducers/appReducer.js`, `App`, `Form`.
+- Pending: request history, history tests, styling improvements, and phase 4 CI verification.
+
 ## Verification
 
 Manually verified entered request values, active-method selection, conditional POST/PUT body input, loading status, disabled controls during requests, and separately formatted response headers/body.
@@ -62,6 +67,10 @@ Local ESLint, all five behavior tests, and the production build passed; `npm run
 **`Phase 3:`**  
 Phase 3 browser verification passed.  
 Local ESLint, all eight integration tests, and the production build passed; `npm run lint`, `npm run test:run`, `npm run build`. GitHub Actions passed the same checks.
+
+**Phase 4 — reducer checkpoint:**
+
+Local ESLint, all eight existing integration tests, and the production build passed after the reducer refactor; `npm run lint`, `npm run test:run`, `npm run build`.
 
 ## UML
 
@@ -96,3 +105,4 @@ flowchart TD
 - Selected npm 11.6.0 for dependency installation locally and in CI; `README.md`, `.github/workflows/ci.yml`.
 - Added effect-driven live requests, cancellation, validation, and error output; `App`, `Form`, `Results`.
 - Added color-coded response trees and MSW integration tests; `Results`, `src/__tests__/App.test.jsx`, `src/test/`.
+- Centralized request lifecycle updates and form input changes with reducers while preserving existing behavior; `src/reducers/appReducer.js`, `App`, `Form`.

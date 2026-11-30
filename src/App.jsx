@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useReducer } from 'react';
 
 import './App.scss';
 
@@ -6,16 +6,15 @@ import Header from './Components/Header';
 import Footer from './Components/Footer';
 import Form from './Components/Form';
 import Results from './Components/Results';
+import { appReducer, initialAppState } from './reducers/appReducer';
 
 /**
  * Coordinates submitted requests, live responses, and request status.
  * @returns {import('react').ReactElement} Application interface.
  */
 function App() {
-  const [data, setData] = useState(null);
-  const [requestParams, setRequestParams] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [state, dispatch] = useReducer(appReducer, initialAppState);
+  const { data, requestParams, loading, error } = state;
 
   /**
    * Validates submitted values and schedules a request through state.
@@ -26,9 +25,6 @@ function App() {
    * @returns {void}
    */
   function submitRequest(params) {
-    setData(null);
-    setError(null);
-
     try {
       const target = new URL(params.url);
 
@@ -40,11 +36,15 @@ function App() {
         JSON.parse(params.body);
       }
 
-      setRequestParams({ ...params });
-      setLoading(true);
+      dispatch({
+        type: 'request/started',
+        request: { ...params },
+      });
     } catch (cause) {
-      setError(`Invalid request: ${cause.message}`);
-      setLoading(false);
+      dispatch({
+        type: 'request/invalid',
+        error: `Invalid request: ${cause.message}`,
+      });
     }
   }
 
@@ -87,22 +87,23 @@ function App() {
           return;
         }
 
-        setData({
-          status: response.status,
-          headers: Object.fromEntries(response.headers.entries()),
-          body,
+        dispatch({
+          type: 'request/completed',
+          data: {
+            status: response.status,
+            headers: Object.fromEntries(response.headers.entries()),
+            body,
+          },
+          error: response.ok
+            ? null
+            : `Request returned HTTP ${response.status}.`,
         });
-
-        if (!response.ok) {
-          setError(`Request returned HTTP ${response.status}.`);
-        }
       } catch (cause) {
         if (!controller.signal.aborted) {
-          setError(`Request failed: ${cause.message}`);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
+          dispatch({
+            type: 'request/failed',
+            error: `Request failed: ${cause.message}`,
+          });
         }
       }
     }
